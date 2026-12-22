@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>V A P O R · C O M P O U N D — Compound Interest Calculator</title>
-<meta name="claude:search" content="A retro vaporwave compound interest calculator. Enter a starting amount, monthly deposits, interest rate, years and compounding frequency, pick a currency, and add rate variance as a low/high band or a random yearly volatility run. Shows results and a neon growth chart. Looks like a 1990s synthwave desktop with a sunset grid, pink and cyan windows. Also called an investment growth or savings projection calculator.">
+<meta name="claude:search" content="A retro vaporwave compound interest calculator. Enter a starting amount, monthly deposits, interest rate, years and compounding frequency, pick a currency, and set year ranges with a different monthly deposit or rate, and add rate variance as a low/high band or a random yearly volatility run. Shows results and a neon growth chart. Looks like a 1990s synthwave desktop with a sunset grid, pink and cyan windows. Also called an investment growth or savings projection calculator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
 <style>
 :root{--pink:#ff71ce;--cyan:#01cdfe;--mint:#05ffa1;--violet:#b967ff;--yellow:#fffb96;--ink:#1a0b3b;--panel:#2a1458;--line:#6b3fb5}
 *{box-sizing:border-box}
 html{background:#12062e}
-body{margin:0;min-height:100vh;color:#f6e9ff;font-family:'VT323',monospace;font-size:21px;line-height:1.25;
-background:linear-gradient(180deg,#12062e 0%,#2b0b5e 38%,#7a2a9e 62%,#ff71ce 78%,#ffb36b 86%,#2a1458 86.1%,#12062e 100%) fixed}
+body{margin:0;min-height:100vh;color:#f6e9ff;font-family:'VT323',monospace;font-size:21px;line-height:1.25;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,#12062e 0%,#2b0b5e 38%,#7a2a9e 62%,#ff71ce 78%,#ffb36b 86%,#2a1458 86.1%,#12062e 100%)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -61,6 +61,17 @@ input[type=range]{width:100%;accent-color:var(--pink);margin:4px 0 0}
 .chk input{accent-color:var(--mint);width:18px;height:18px;margin:0}
 button{font-family:'Press Start 2P',monospace;font-size:10px;color:#1a0b3b;background:linear-gradient(180deg,#fffb96,#ff9de2);border:3px solid #fff;border-right-color:#9b5bd6;border-bottom-color:#9b5bd6;padding:8px 10px;cursor:pointer;margin-top:8px}
 button:active{border:3px solid #9b5bd6;border-right-color:#fff;border-bottom-color:#fff}
+.per{margin-top:16px;padding:10px;border:2px dashed var(--cyan);background:rgba(1,205,254,.07)}
+.per h3{margin:0 0 6px;font-family:'Press Start 2P',monospace;font-weight:400;font-size:11px;color:var(--cyan)}
+.prow{border:2px solid var(--violet);background:rgba(18,6,46,.6);padding:8px;margin:10px 0 0;min-width:0}
+.prow .ptop{display:flex;justify-content:space-between;align-items:center;color:var(--mint)}
+.prow .ptop button{margin:0;padding:7px 8px}
+.prow label{margin:6px 0 2px;font-size:17px}
+.prow input[type=number]{font-size:21px}
+.prow input::placeholder{color:#a58ad6;opacity:1}
+.pnote{color:var(--yellow);font-size:17px;margin-top:6px}
+.pnote:empty{display:none}
+button:focus-visible,input:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
 .stat{border:2px solid var(--violet);background:#12062e;padding:8px 10px;min-width:0}
 .stat small{display:block;color:var(--cyan);letter-spacing:1px;text-transform:uppercase;font-size:17px}
@@ -76,11 +87,52 @@ svg{display:block;width:100%;height:auto;touch-action:pan-y}
 .legend i{width:22px;height:4px;display:inline-block}
 .readout{margin:8px 2px 0;min-height:26px;color:var(--yellow);font-size:19px}
 .tablewrap{margin-top:18px;max-height:340px;overflow:auto}
-table{border-collapse:collapse;width:100%;font-size:19px;min-width:520px}
+table{border-collapse:collapse;width:100%;font-size:19px;min-width:640px}
 th{position:sticky;top:0;background:#12062e;color:var(--cyan);text-align:right;padding:4px 8px;font-weight:400;text-transform:uppercase;letter-spacing:1px}
 td{text-align:right;padding:3px 8px;border-top:1px solid #4a2a8a}
 th:first-child,td:first-child{text-align:left}
 td.lo{color:var(--pink)}td.hi{color:var(--mint)}
+.row2{margin-top:12px}
+.row2>div{min-width:0}
+.prow .row2{margin-top:0}
+td:first-child,th:first-child{position:sticky;left:0;background:#1d0a45}
+th:first-child{z-index:2;background:#12062e}
+.peek{display:none}
+@media(pointer:coarse){
+  input[type=number],select{min-height:46px}
+  input[type=range]{height:44px;margin:0}
+  button{min-height:44px;min-width:44px;font-size:11px}
+  .prow .ptop button{min-width:44px}
+  .chk{min-height:44px}
+  .chk input{width:24px;height:24px;flex:none}
+}
+@media(max-width:860px){
+  .wrap{padding-bottom:calc(14vh + 90px)}
+  .grid>*{min-width:0}
+  #results{scroll-margin-top:10px}
+  .peek{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;color:#f6e9ff;text-decoration:none;
+    background:#12062e;border-top:3px solid var(--pink);box-shadow:0 -4px 20px rgba(255,113,206,.4);transition:transform .2s,visibility .2s}
+  .peek.off{transform:translateY(110%);visibility:hidden}
+  .peek small{display:block;color:var(--cyan);font-size:16px;text-transform:uppercase;letter-spacing:1px}
+  .peek strong{font-weight:400;font-size:26px;line-height:1;color:var(--pink);overflow-wrap:anywhere}
+  .peek b{flex:none;font-family:'Press Start 2P',monospace;font-weight:400;font-size:10px;color:#1a0b3b;background:linear-gradient(180deg,#fffb96,#ff9de2);padding:14px 12px}
+}
+@media(max-width:560px){
+  .wrap{padding-left:10px;padding-right:10px;padding-top:14px}
+  .sub{font-size:clamp(9px,3.3vw,15px);letter-spacing:0;margin-bottom:16px;white-space:nowrap}
+  .win{box-shadow:3px 3px 0 rgba(10,2,30,.7)}
+  .win .body{padding:10px}
+  .stats{grid-template-columns:1fr 1fr;gap:8px}
+  .stat{padding:6px 8px}
+  .stat.main{grid-column:1/-1}
+  .stat.main strong{font-size:36px}
+  .stat strong{font-size:24px}
+  .chartbox{padding:4px 0}
+  .readout{min-height:78px}
+  .tablewrap{margin-top:0;max-height:60vh}
+  table{font-size:18px;min-width:560px}
+  th,td{padding-left:6px;padding-right:6px}
+}
 .foot{text-align:center;color:#ffd1f1;margin-top:22px;font-size:18px;text-shadow:0 0 8px #12062e}
 </style>
 
@@ -137,20 +189,27 @@ td.lo{color:var(--pink)}td.hi{color:var(--mint)}
           <option value="0">Continuous</option>
         </select>
 
+        <div class="per">
+          <h3>≈ YEAR RANGES ≈</h3>
+          <div class="hint">Use a different deposit or rate for certain years. Anything left blank uses your main settings above.</div>
+          <div id="periods"></div>
+          <button id="addPeriod" type="button">+ ADD RANGE</button>
+        </div>
+
         <div class="var">
           <h3>≈ RATE VARIANCE ≈</h3>
           <label for="variance">Wiggle room: ± <span id="varOut">2.0</span>% points</label>
           <input id="variance" type="range" min="0" max="10" step="0.1" value="2">
-          <div class="hint">Draws a low / high scenario band around your rate.</div>
+          <div class="hint">Draws a low / high scenario band around your rate, including any year ranges.</div>
           <label class="chk" for="volatile"><input id="volatile" type="checkbox" checked> Simulate bumpy years</label>
-          <div class="hint">Each year gets a random rate (base ± variance, bell-curve) for one possible path.</div>
+          <div class="hint">Each year gets a random rate (that year's rate ± variance, bell-curve) for one possible path.</div>
           <button id="reroll" type="button">▶ REROLL DICE</button>
         </div>
       </div>
     </section>
 
     <div style="min-width:0">
-      <section class="win" aria-label="Results">
+      <section class="win" id="results" aria-label="Results">
         <div class="bar"><span>OUTPUT.EXE</span><i><b></b><b></b></i></div>
         <div class="body">
           <div class="stats" id="stats"></div>
@@ -158,7 +217,7 @@ td.lo{color:var(--pink)}td.hi{color:var(--mint)}
             <svg id="chart" viewBox="0 0 820 400" role="img" aria-label="Growth chart of balance over years"></svg>
           </div>
           <div class="legend" id="legend"></div>
-          <div class="readout" id="readout">Hover or tap the chart to inspect a year.</div>
+          <div class="readout" id="readout">Tap, drag or hover on the chart to inspect a year.</div>
         </div>
       </section>
       <section class="win" style="margin-top:18px" aria-label="Yearly table">
@@ -167,6 +226,7 @@ td.lo{color:var(--pink)}td.hi{color:var(--mint)}
       </section>
     </div>
   </div>
+  <a class="peek" id="peek" href="#results"><span><small>Final balance</small><strong id="peekVal"></strong></span><b>RESULTS</b></a>
   <p class="foot">♡ Projection only — real returns are never guaranteed. Contributions are made at the end of each month. ♡</p>
 </div>
 
@@ -180,11 +240,11 @@ td.lo{color:var(--pink)}td.hi{color:var(--mint)}
   function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
   function normals(n){var r=mulberry(seed),out=[];for(var i=0;i<n;i++){var u=r()||1e-9,v=r();out.push(Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v))}return out}
 
-  // simulate month by month; rateAt(yearIndex) -> annual rate as a fraction
-  function sim(P,M,Y,freq,rateAt){
+  // simulate month by month; depAt/rateAt(yearIndex) -> monthly deposit, annual rate as a fraction
+  function sim(P,depAt,Y,freq,rateAt){
     var bal=P,con=P,bals=[P],cons=[P];
     for(var y=0;y<Y;y++){
-      var r=Math.max(rateAt(y),-0.5);
+      var r=Math.max(rateAt(y),-0.5),M=depAt(y);
       var g=freq===0?Math.exp(r/12):Math.pow(1+r/freq,freq/12);
       for(var m=0;m<12;m++){bal=bal*g+M;con+=M}
       bals.push(bal);cons.push(con);
@@ -196,17 +256,72 @@ td.lo{color:var(--pink)}td.hi{color:var(--mint)}
 
   var model=null;
 
+  // year ranges: raw text values, so half-typed entries survive. Years are 1-based and inclusive.
+  var periods=[];
+  function readPeriod(p){
+    var n=function(t){var v=parseFloat(t);return isFinite(v)?v:null};
+    var from=n(p.from),to=n(p.to),dep=n(p.dep),rate=n(p.rate);
+    return {from:from===null?null:Math.round(from),to:to===null?null:Math.round(to),
+      dep:dep===null?null:Math.max(dep,0),rate:rate===null?null:rate/100};
+  }
+  function usable(q){return q.from!==null&&q.to!==null&&q.from>=1&&q.to>=q.from&&(q.dep!==null||q.rate!==null)}
+
+  // builds the rows; only called when rows are added, removed or restored, so typing never loses focus
+  function drawPeriods(){
+    var h='';
+    periods.forEach(function(p,i){
+      var f=function(k,label,extra){return '<div><label for="p'+i+k+'">'+label+'</label><input id="p'+i+k+'" data-i="'+i+'" data-k="'+k+'" type="number" '+extra+'></div>'};
+      h+='<div class="prow" role="group" aria-label="Range '+(i+1)+'"><div class="ptop"><span>RANGE '+(i+1)+'</span><button type="button" data-del="'+i+'" aria-label="Remove range '+(i+1)+'">X</button></div>'+
+        '<div class="row2">'+f('from','From year','min="1" max="60" step="1" inputmode="numeric"')+f('to','To year','min="1" max="60" step="1" inputmode="numeric"')+
+        f('dep','Deposit / mo','min="0" step="any" inputmode="decimal"')+f('rate','Rate % / yr','step="0.1" inputmode="decimal"')+
+        '</div><div class="pnote" id="pnote'+i+'" role="status"></div></div>';
+    });
+    $('periods').innerHTML=h;
+    periods.forEach(function(p,i){['from','to','dep','rate'].forEach(function(k){$('p'+i+k).value=p[k]})});
+  }
+  function notePeriods(Y){
+    var qs=periods.map(readPeriod);
+    qs.forEach(function(q,i){
+      var t='';
+      if(q.from===null||q.to===null)t='Enter both years.';
+      else if(q.from<1)t='Years start at 1.';
+      else if(q.to<q.from)t='"To" must not be before "From".';
+      else if(q.dep===null&&q.rate===null)t='Enter a deposit, a rate, or both.';
+      else if(q.from>Y)t='Starts after your '+Y+'-year plan ends, so it has no effect.';
+      else{
+        var over=qs.some(function(o,j){return j<i&&usable(o)&&o.from<=q.to&&q.from<=o.to&&((o.dep!==null&&q.dep!==null)||(o.rate!==null&&q.rate!==null))});
+        if(over)t='Overlaps a range above. This one wins for the shared years.';
+        else if(q.to>Y)t='Cut off at year '+Y+', where your plan ends.';
+      }
+      $('pnote'+i).textContent=t;
+      $('p'+i+'dep').placeholder=$('monthly').value||'0';
+      $('p'+i+'rate').placeholder=$('rate').value||'0';
+    });
+  }
+
   function compute(){
     var P=Math.max(num('principal',0),0),M=Math.max(num('monthly',0),0);
     var rate=num('rate',0)/100,Y=Math.min(Math.max(Math.round(num('years',1)),1),60);
     var freq=parseInt($('freq').value,10),v=num('variance',0)/100;
     var useVol=$('volatile').checked&&v>0;
-    var base=sim(P,M,Y,freq,function(){return rate});
-    var lo=sim(P,M,Y,freq,function(){return rate-v});
-    var hi=sim(P,M,Y,freq,function(){return rate+v});
+    // resolve each year's deposit and rate; later ranges override earlier ones
+    var deps=[],rates=[],active=[];
+    for(var y=0;y<Y;y++){deps.push(M);rates.push(rate)}
+    periods.forEach(function(p,i){
+      var q=readPeriod(p);
+      if(!usable(q)||q.from>Y)return;
+      var end=Math.min(q.to,Y);
+      active.push({n:i+1,from:q.from,to:end});
+      for(var y=q.from-1;y<end;y++){if(q.dep!==null)deps[y]=q.dep;if(q.rate!==null)rates[y]=q.rate}
+    });
+    notePeriods(Y);
+    var depAt=function(y){return deps[y]};
+    var base=sim(P,depAt,Y,freq,function(y){return rates[y]});
+    var lo=sim(P,depAt,Y,freq,function(y){return rates[y]-v});
+    var hi=sim(P,depAt,Y,freq,function(y){return rates[y]+v});
     var z=normals(60),vol=null;
-    if(useVol)vol=sim(P,M,Y,freq,function(y){return rate+v*z[y]});
-    model={P:P,M:M,Y:Y,rate:rate,v:v,base:base,lo:lo,hi:hi,vol:vol};
+    if(useVol)vol=sim(P,depAt,Y,freq,function(y){return rates[y]+v*z[y]});
+    model={Y:Y,deps:deps,rates:rates,active:active,rmin:Math.min.apply(null,rates),rmax:Math.max.apply(null,rates),v:v,base:base,lo:lo,hi:hi,vol:vol};
   }
 
   function fmtFor(cur,opts){
@@ -219,26 +334,33 @@ td.lo{color:var(--pink)}td.hi{color:var(--mint)}
 
   function renderStats(){
     var m=model,Y=m.Y,fin=m.base.bal[Y],con=m.base.con[Y],int=fin-con;
+    var flat=m.rmin===m.rmax,rt=flat?pct(m.rmin):pct(m.rmin)+' to '+pct(m.rmax);
     var h='';
-    h+='<div class="stat main"><small>Final balance</small><strong>'+F.format(fin)+'</strong><em>after '+Y+' yr at '+pct(m.rate)+'</em></div>';
+    h+='<div class="stat main"><small>Final balance</small><strong>'+F.format(fin)+'</strong><em>after '+Y+' yr at '+rt+'</em></div>';
     h+='<div class="stat"><small>You put in</small><strong>'+F.format(con)+'</strong><em>start + deposits</em></div>';
     h+='<div class="stat"><small>Interest earned</small><strong>'+F.format(int)+'</strong><em>'+(con>0?'×'+(fin/con).toFixed(2)+' of what you paid in':'—')+'</em></div>';
     if(m.v>0){
-      h+='<div class="stat lo"><small>Low ('+pct(m.rate-m.v)+')</small><strong>'+F.format(m.lo.bal[Y])+'</strong><em>pessimistic</em></div>';
-      h+='<div class="stat hi"><small>High ('+pct(m.rate+m.v)+')</small><strong>'+F.format(m.hi.bal[Y])+'</strong><em>optimistic</em></div>';
+      h+='<div class="stat lo"><small>Low ('+(flat?pct(m.rmin-m.v):'−'+pct(m.v)+' / yr')+')</small><strong>'+F.format(m.lo.bal[Y])+'</strong><em>pessimistic</em></div>';
+      h+='<div class="stat hi"><small>High ('+(flat?pct(m.rmin+m.v):'+'+pct(m.v)+' / yr')+')</small><strong>'+F.format(m.hi.bal[Y])+'</strong><em>optimistic</em></div>';
     }
     if(m.vol){
       h+='<div class="stat"><small>Bumpy run</small><strong>'+F.format(m.vol.bal[Y])+'</strong><em>one random path</em></div>';
     }
     $('stats').innerHTML=h;
+    $('peekVal').textContent=F.format(fin);
   }
 
+  // the chart is drawn at its real pixel width, so its text stays readable on phones
   var W=820,H=400,ML=74,MR=18,MT=16,MB=38;
   function niceMax(x){if(x<=0)return 1;var p=Math.pow(10,Math.floor(Math.log10(x))),f=x/p;var n=f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10;return n*p}
 
   function renderChart(){
     var m=model,Y=m.Y,svg=$('chart');
-    var top=Math.max(m.hi.bal[Y],m.lo.bal[Y],m.base.bal[Y],m.vol?Math.max.apply(null,m.vol.bal):0,m.base.con[Y]);
+    W=Math.max(Math.round(svg.parentNode.clientWidth-12),240)||820;
+    H=W<520?300:Math.round(Math.min(W*0.49,460));
+    ML=W<520?58:74;MR=W<520?14:18;
+    svg.setAttribute('viewBox','0 0 '+W+' '+H);
+    var top=Math.max.apply(null,m.hi.bal.concat(m.base.con,m.vol?m.vol.bal:[]));
     var ymax=niceMax(top*1.04),pw=W-ML-MR,ph=H-MT-MB;
     var X=function(i){return ML+i/Y*pw},Yp=function(v){return MT+ph-(v/ymax)*ph};
     var line=function(a){return a.map(function(v,i){return (i?'L':'M')+X(i).toFixed(1)+' '+Yp(v).toFixed(1)}).join('')};
@@ -250,11 +372,18 @@ td.lo{color:var(--pink)}td.hi{color:var(--mint)}
       s+='<line x1="'+ML+'" x2="'+(W-MR)+'" y1="'+y+'" y2="'+y+'" stroke="#6b3fb5" stroke-opacity="'+(t?0.45:0.9)+'" stroke-dasharray="'+(t?'3 5':'0')+'"/>';
       s+='<text x="'+(ML-8)+'" y="'+(y+5)+'" text-anchor="end" fill="#c9a8ff" font-family="VT323,monospace" font-size="17">'+Fc.format(val)+'</text>';
     }
-    var step=Y<=10?1:Y<=20?2:Y<=40?5:10;
+    var room=Math.max(Math.floor(pw/42),2),step=[1,2,5,10,20,30].filter(function(n){return Y/n<=room})[0]||30;
     for(var i=0;i<=Y;i+=step){
       s+='<line x1="'+X(i)+'" x2="'+X(i)+'" y1="'+MT+'" y2="'+(MT+ph)+'" stroke="#6b3fb5" stroke-opacity=".25"/>';
       s+='<text x="'+X(i)+'" y="'+(H-14)+'" text-anchor="middle" fill="#c9a8ff" font-family="VT323,monospace" font-size="17">'+i+'y</text>';
     }
+    // year ranges: year n runs from tick n-1 to tick n
+    m.active.forEach(function(a,k){
+      var x=X(a.from-1),w=X(a.to)-x,c=k%2?COL.lo:COL.base,ty=MT+(k%3)*17;
+      s+='<rect x="'+x+'" y="'+MT+'" width="'+w+'" height="'+ph+'" fill="'+c+'" fill-opacity=".09"/>'+
+        '<rect x="'+x+'" y="'+ty+'" width="'+w+'" height="3" fill="'+c+'"/>'+
+        '<text x="'+(x+4)+'" y="'+(ty+16)+'" fill="#f6e9ff" font-family="VT323,monospace" font-size="16">R'+a.n+'</text>';
+    });
     // band
     if(m.v>0){
       var up=m.hi.bal.map(function(v,i){return (i?'L':'M')+X(i).toFixed(1)+' '+Yp(v).toFixed(1)}).join('');
@@ -280,14 +409,15 @@ td.lo{color:var(--pink)}td.hi{color:var(--mint)}
       $('hl').setAttribute('x1',X(i));$('hl').setAttribute('x2',X(i));
       var set=function(id,v,vis){var e=$(id);e.setAttribute('cx',X(i));e.setAttribute('cy',Yp(v));e.style.display=vis===false?'none':''};
       set('hb',m.base.bal[i]);set('hh',m.hi.bal[i],m.v>0);set('hlo',m.lo.bal[i],m.v>0);set('hc',m.base.con[i]);
-      var t='Year '+i+' · base '+F.format(m.base.bal[i])+' · paid in '+F.format(m.base.con[i]);
+      var t='Year '+i+(i?' ('+F.format(m.deps[i-1])+'/mo at '+pct(m.rates[i-1])+')':'')+' · base '+F.format(m.base.bal[i])+' · paid in '+F.format(m.base.con[i]);
       if(m.v>0)t+=' · range '+F.format(m.lo.bal[i])+' – '+F.format(m.hi.bal[i]);
       if(m.vol)t+=' · bumpy '+F.format(m.vol.bal[i]);
       $('readout').textContent=t;
     }
     hit.addEventListener('pointermove',show);
     hit.addEventListener('pointerdown',show);
-    hit.addEventListener('pointerleave',function(){$('hov').style.display='none'});
+    // on touch the marker stays after the finger lifts, so the year can be read
+    hit.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse')$('hov').style.display='none'});
   }
 
   function renderLegend(){
@@ -295,13 +425,14 @@ td.lo{color:var(--pink)}td.hi{color:var(--mint)}
     var h=l(COL.base,'Base rate')+l(COL.contrib,'Total paid in');
     if(m.v>0)h+=l(COL.hi,'High scenario',1)+l(COL.lo,'Low scenario',1);
     if(m.vol)h+=l(COL.vol,'Bumpy random run');
+    if(m.active.length)h+='<span>R1, R2… = your year ranges</span>';
     $('legend').innerHTML=h;
   }
 
   function renderTable(){
-    var m=model,h='<thead><tr><th>Year</th><th>Paid in</th><th>Base</th>'+(m.v>0?'<th>Low</th><th>High</th>':'')+(m.vol?'<th>Bumpy</th>':'')+'</tr></thead><tbody>';
+    var m=model,h='<thead><tr><th>Year</th><th>Per mo</th><th>Rate</th><th>Paid in</th><th>Base</th>'+(m.v>0?'<th>Low</th><th>High</th>':'')+(m.vol?'<th>Bumpy</th>':'')+'</tr></thead><tbody>';
     for(var i=1;i<=m.Y;i++){
-      h+='<tr><td>'+i+'</td><td>'+F.format(m.base.con[i])+'</td><td>'+F.format(m.base.bal[i])+'</td>'+
+      h+='<tr><td>'+i+'</td><td>'+F.format(m.deps[i-1])+'</td><td>'+pct(m.rates[i-1])+'</td><td>'+F.format(m.base.con[i])+'</td><td>'+F.format(m.base.bal[i])+'</td>'+
         (m.v>0?'<td class="lo">'+F.format(m.lo.bal[i])+'</td><td class="hi">'+F.format(m.hi.bal[i])+'</td>':'')+
         (m.vol?'<td>'+F.format(m.vol.bal[i])+'</td>':'')+'</tr>';
     }
@@ -313,14 +444,59 @@ td.lo{color:var(--pink)}td.hi{color:var(--mint)}
     setFormat();compute();renderStats();renderChart();renderLegend();renderTable();
   }
 
-  ['currency','principal','monthly','rate','years','freq','variance','volatile'].forEach(function(id){
+  $('periods').addEventListener('input',function(e){
+    var d=e.target.dataset;if(!d.k)return;
+    periods[+d.i][d.k]=e.target.value;update();
+  });
+  $('periods').addEventListener('click',function(e){
+    var b=e.target.closest('[data-del]');if(!b)return;
+    periods.splice(+b.dataset.del,1);drawPeriods();update();$('addPeriod').focus();
+  });
+  $('addPeriod').addEventListener('click',function(){
+    var Y=model.Y,last=periods.length?readPeriod(periods[periods.length-1]).to||0:0;
+    var from=Math.min(last+1,Y);
+    periods.push({from:String(from),to:String(Math.min(from+4,Y)),dep:'',rate:''});
+    drawPeriods();update();$('p'+(periods.length-1)+'dep').focus();
+  });
+
+  var FIELDS=['currency','principal','monthly','rate','years','freq','variance','volatile'];
+  FIELDS.forEach(function(id){
     $(id).addEventListener('input',update);$(id).addEventListener('change',update);
   });
   $('reroll').addEventListener('click',function(){seed=Math.floor(Math.random()*1e9);$('volatile').checked=true;update()});
 
-  // restore after a page update (if the host provides it)
-  try{var hot=self.claude&&self.claude.hot;if(hot&&hot.ready){hot.ready(function(d){if(d&&d.seed)seed=d.seed;update()});}}catch(e){}
-  try{var h2=self.claude&&self.claude.hot;if(h2&&h2.snapshot)h2.snapshot(function(){return{seed:seed}})}catch(e){}
+  // redraw the chart when its width changes (rotation, window resize)
+  if(window.ResizeObserver){
+    var lastW=0;
+    new ResizeObserver(function(){
+      var w=$('chart').parentNode.clientWidth;
+      if(w&&w!==lastW){lastW=w;if(model)renderChart()}
+    }).observe($('chart').parentNode);
+  }
+  // the bottom bar only shows while the results are off screen
+  if(window.IntersectionObserver)new IntersectionObserver(function(es){
+    $('peek').classList.toggle('off',es[es.length-1].isIntersecting);
+  }).observe($('stats'));
+  $('peek').addEventListener('click',function(e){e.preventDefault();$('results').scrollIntoView({block:'start'})});
+
+  // keep what was typed when a new version of the page loads
+  function restore(d){
+    if(!d)return;
+    if(d.seed)seed=d.seed;
+    if(d.fields)FIELDS.forEach(function(id){if(id in d.fields){var e=$(id);if(e.type==='checkbox')e.checked=d.fields[id];else e.value=d.fields[id]}});
+    if(Array.isArray(d.periods)){periods=d.periods;drawPeriods()}
+    update();
+  }
+  try{
+    var hot=window.claude&&window.claude.hot;
+    if(hot){
+      hot.snapshot(function(){
+        var f={};FIELDS.forEach(function(id){var e=$(id);f[id]=e.type==='checkbox'?e.checked:e.value});
+        return {seed:seed,fields:f,periods:periods};
+      });
+      if(hot.ready)hot.ready(restore);else restore(hot.data);
+    }
+  }catch(e){}
   update();
 })();
 </script>
